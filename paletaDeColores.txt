@@ -1,0 +1,8 @@
+Paleta de colores:
+
+-------------------------
+Primary Color: #6B54BF
+Secondary Color: #AEA3D9
+Tertiary Color: #E9E4FA
+Beige: #FAF5E3
+Verde: #E3FAE5

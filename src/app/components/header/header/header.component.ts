@@ -1,0 +1,95 @@
+// src/app/components/header/header/header.component.ts
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { ThemeService } from '../../../services/theme.service';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { LanguageService } from '../../../services/language.service';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [CommonModule, RouterLink, MatIconModule, MatMenuModule, MatButtonModule],
+  template: `
+    <header class="w-full bg-surface/80 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300 border-b border-ink-lighter">
+      <div class="container mx-auto flex justify-between items-center py-4 px-6 md:px-12 max-w-7xl relative">
+
+        <div class="flex items-center z-10">
+          <a routerLink="/" class="text-3xl font-bold text-primary-primary cursor-pointer hover:opacity-80 transition-opacity">
+            FM
+          </a>
+        </div>
+
+        <nav class="hidden lg:flex absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-0">
+          <ul class="flex items-center space-x-8 font-medium text-ink-middle">
+            <li><a href="#about" class="hover:text-primary-secondary transition-colors">{{ languageService.dict().nav.about }}</a></li>
+            <li><a href="#projects" class="hover:text-primary-secondary transition-colors">{{ languageService.dict().nav.projects }}</a></li>
+            <li><a href="#contact" class="hover:text-primary-secondary transition-colors">{{ languageService.dict().nav.contact }}</a></li>
+            <li>
+              <a href="/assets/cv.pdf" target="_blank" class="py-2.5 px-6 rounded-full bg-primary-primary text-white hover:bg-primary-secondary transition-all shadow-md hover:shadow-lg">
+                {{ languageService.dict().nav.cv }}
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="flex items-center gap-1 sm:gap-2 z-10">
+          <button mat-button [matMenuTriggerFor]="langMenu" class="!text-ink-middle !font-medium !min-w-0 px-2">
+            {{ languageService.currentLang().toUpperCase() }}
+          </button>
+          <button mat-icon-button (click)="themeService.toggleMode()" 
+            class="transition-transform active:scale-95 text-ink-middle hover:text-primary-secondary">
+             <mat-icon fontSet="material-symbols-outlined">
+               {{ themeService.mode() === 'dark' ? 'dark_mode' : 'light_mode' }}
+             </mat-icon>
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="themeMenu" class="text-ink-middle hover:text-primary-secondary">
+            <mat-icon fontSet="material-symbols-outlined">palette</mat-icon>
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="mobileMenu" class="lg:!hidden text-ink-middle">
+             <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+          </button>
+        </div>
+
+        <!-- Menús limpios, Material y styles.scss se encargarán del color -->
+        <mat-menu #langMenu="matMenu">
+          <button mat-menu-item (click)="languageService.toggleLang('es')">ES - Español</button>
+          <button mat-menu-item (click)="languageService.toggleLang('en')">EN - English</button>
+        </mat-menu>
+
+        <mat-menu #themeMenu="matMenu">
+          @for (theme of themeService.themes; track theme.id) {
+            <button mat-menu-item (click)="themeService.setTheme(theme.id)">
+              <div class="flex items-center gap-3">
+                <div class="w-4 h-4 rounded-full" [style.background-color]="theme.primary"></div>
+                <span>{{ theme.displayName }}</span>
+              </div>
+            </button>
+          }
+        </mat-menu>
+
+        <mat-menu #mobileMenu="matMenu">
+          <a mat-menu-item href="#about">
+            <mat-icon fontSet="material-symbols-outlined">person</mat-icon>
+            <span>{{ languageService.dict().nav.about }}</span>
+          </a>
+          <a mat-menu-item href="#projects">
+            <mat-icon fontSet="material-symbols-outlined">work</mat-icon>
+            <span>{{ languageService.dict().nav.projects }}</span>
+          </a>
+          <a mat-menu-item href="#contact">
+            <mat-icon fontSet="material-symbols-outlined">mail</mat-icon>
+            <span>{{ languageService.dict().nav.contact }}</span>
+          </a>
+        </mat-menu>
+
+      </div>
+    </header>
+  `
+})
+export class HeaderComponent {
+  themeService = inject(ThemeService);
+  languageService = inject(LanguageService);
+}

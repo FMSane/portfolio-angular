@@ -1,0 +1,43 @@
+/* Tial Theme Light */
+body.tial.light {
+  --mat-sys-primary: #008080;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #b2dfdb;
+  --mat-sys-on-primary-container: #003333;
+  --mat-sys-inverse-primary: #80cbc4;
+
+  --mat-sys-secondary: #4e5859;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-secondary-container: #cce8e7;
+  --mat-sys-on-secondary-container: #132222;
+
+  --mat-sys-background: #f4fdfc;
+  --mat-sys-on-background: #0d1a19;
+  --mat-sys-surface: #f4fdfc;
+  --mat-sys-on-surface: #0d1a19;
+
+  --mat-sys-error: #b3261e;
+  --mat-sys-on-error: #ffffff;
+}
+
+/* Tial Theme Dark */
+body.tial.dark {
+  --mat-sys-primary: #80cbc4;
+  --mat-sys-on-primary: #00332f;
+  --mat-sys-primary-container: #004d47;
+  --mat-sys-on-primary-container: #b2dfdb;
+  --mat-sys-inverse-primary: #008080;
+
+  --mat-sys-secondary: #b2c7c5;
+  --mat-sys-on-secondary: #1a2c2a;
+  --mat-sys-secondary-container: #344342;
+  --mat-sys-on-secondary-container: #cce8e7;
+
+  --mat-sys-background: #0a1211;
+  --mat-sys-on-background: #d8e8e6;
+  --mat-sys-surface: #0a1211;
+  --mat-sys-on-surface: #d8e8e6;
+
+  --mat-sys-error: #ffb4ab;
+  --mat-sys-on-error: #690005;
+}

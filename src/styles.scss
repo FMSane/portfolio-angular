@@ -1,0 +1,141 @@
+/* Custom Theming for Angular Material */
+@use '@angular/material' as mat;
+@import "./app/themes/themes.css";
+@import '@angular/material/prebuilt-themes/deeppurple-amber.css';
+@import 'https://fonts.googleapis.com/icon?family=Material+Icons';
+
+/* ========================================================
+   CONFIGURACIÓN BASE DE ICONOS
+   ======================================================== */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  font-style: normal;
+  font-weight: 100 700;
+  src: url(https://fonts.gstatic.com/s/materialsymbolsoutlined/v39/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsI.woff2) format('woff2');
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========================================================
+   1. CORRECCIÓN DE MENÚS DESPLEGABLES (Header)
+   ======================================================== */
+.cdk-overlay-container {
+  /* Asegura que el contenedor flotante herede el modo oscuro del HTML */
+  color-scheme: inherit;
+  z-index: 1000 !important;
+  /* Lo trae completamente al frente */
+}
+
+.mat-mdc-menu-panel {
+  background-color: var(--bg-surface) !important;
+  /* Actualizado a tu variable */
+  border: 1px solid var(--ink-lighter) !important;
+  /* Actualizado a tu variable */
+}
+
+/* Forzamos el color a TODO el contenido interno del menú, sin importar la etiqueta (span, div, texto) */
+.mat-mdc-menu-item,
+.mat-mdc-menu-item *,
+.mat-mdc-menu-item .mdc-list-item__primary-text,
+.mat-mdc-menu-item .mat-icon {
+  color: var(--ink-dark) !important;
+}
+
+.mat-mdc-menu-item:hover {
+  background-color: var(--bg-secondary) !important;
+  /* Actualizado a tu variable */
+}
+
+/* ========================================================
+   2. CORRECCIÓN DE ANGULAR MATERIAL + TAILWIND
+   ======================================================== */
+/* Solución al conflicto del borde cortado en los inputs */
+.mdc-notched-outline__notch {
+  border-style: none;
+}
+
+/* Solución de alineación para botones con iconos */
+.mat-mdc-icon-button {
+  line-height: normal;
+}
+
+/* Limpieza del anillo de enfoque (ring) de Tailwind */
+.mat-mdc-form-field input:focus,
+.mat-mdc-form-field textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* ========================================================
+   3. COLORES DINÁMICOS PARA FORMULARIOS (CONTACTO)
+   ======================================================== */
+.mat-mdc-form-field {
+  background-color: transparent !important;
+
+  /* Bordes: normal, hover y focus adaptados a tu tema activo */
+  --mdc-outlined-text-field-outline-color: var(--ink-light);
+  --mdc-outlined-text-field-hover-outline-color: var(--primary-primary);
+  --mdc-outlined-text-field-focus-outline-color: var(--primary-primary);
+
+  /* Texto ingresado por el usuario */
+  --mdc-outlined-text-field-input-text-color: var(--ink-dark);
+
+  /* Etiquetas (Name, Email, Message) */
+  --mdc-outlined-text-field-label-text-color: var(--ink-middle);
+  --mdc-outlined-text-field-hover-label-text-color: var(--primary-primary);
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary-primary);
+
+  /* Íconos (Persona, Email) */
+  --mdc-outlined-text-field-icon-color: var(--ink-middle);
+}
+
+/* Placeholder explícito: SOLO visible cuando el usuario hace clic (mat-focused) */
+.mat-mdc-form-field.mat-focused .mdc-text-field__input::placeholder {
+  color: var(--ink-light) !important;
+  opacity: 0.8 !important;
+  -webkit-text-fill-color: var(--ink-light) !important;
+}
+
+/* Ocultar el placeholder forzosamente cuando no está enfocado para que el Label descanse */
+.mat-mdc-form-field:not(.mat-focused) .mdc-text-field__input::placeholder {
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  opacity: 0 !important;
+}
+
+/* ========================================================
+   4. LOGOS NEGROS (GITHUB) ADAPTABLES AL TEMA
+   ======================================================== */
+/* Modo Claro: El SVG ya es negro, solo lo atenuamos al 50% */
+html.light .logo-adaptable {
+  filter: invert(0) opacity(0.45);
+}
+
+/* Modo Oscuro: INVERTIMOS el negro a blanco y lo atenuamos al 70% */
+html.dark .logo-adaptable {
+  filter: invert(1) opacity(0.3);
+}
+
+/* Efecto Hover (al pasar el mouse) */
+html.light .group:hover .logo-adaptable {
+  filter: invert(0) opacity(1);
+  /* Negro sólido */
+}
+
+html.dark .group:hover .logo-adaptable {
+  filter: invert(1) opacity(1);
+  /* Blanco sólido */
+}

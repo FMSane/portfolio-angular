@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* CONFIGURACIÓN DE TAILWIND V4 */
+@theme {
+  --color-ink-lighter: var(--ink-lighter);
+  --color-ink-light: var(--ink-light);
+  --color-ink-middle: var(--ink-middle);
+  --color-ink-dark: var(--ink-dark);
+
+  --color-primary-secondary: var(--primary-secondary);
+  --color-primary-primary: var(--primary-primary);
+  --color-primary-tertiary: var(--primary-tertiary);
+
+  --color-background-secondary: var(--bg-secondary);
+  --color-background: var(--bg-base);
+  --color-surface: var(--bg-surface);
+
+  --color-error: var(--error);
+}
+
+/* VALORES POR DEFECTO */
+:root {
+  --ink-lighter: #e5e5e5;
+  --ink-light: #a0a0a0;
+  --ink-middle: #5a5a5a;
+  --ink-dark: #333333;
+  /* Gris oscuro muy elegante (no negro puro) */
+  --primary-secondary: #612dd9;
+  --primary-primary: #7c4dff;
+  --primary-tertiary: #b388ff;
+  --bg-secondary: #f7f6fb;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --error: #b00020;
+  color-scheme: light;
+}
+
+/* =========================================
+   TEMA PURPLE
+   ========================================= */
+html.theme-purple.light {
+  --ink-lighter: #e5e5e5;
+  --ink-light: #a0a0a0;
+  --ink-middle: #5a5a5a;
+  --ink-dark: #333333;
+  /* Gris oscuro */
+  --primary-secondary: #612dd9;
+  --primary-primary: #7c4dff;
+  --primary-tertiary: #b388ff;
+  --bg-secondary: #f7f6fb;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --error: #d50000;
+  color-scheme: light;
+}
+
+html.theme-purple.dark {
+  --ink-lighter: #333333;
+  --ink-light: #5a5a5a;
+  --ink-middle: #a0a0a0;
+  --ink-dark: #f5f5f5;
+  /* Blanco humo para modo oscuro */
+  --primary-secondary: #7c4dff;
+  --primary-primary: #612dd9;
+  --primary-tertiary: #b388ff;
+  --bg-secondary: #0a0a0f;
+  --bg-base: #12121a;
+  --bg-surface: #1e1e2d;
+  --error: #ff5252;
+  color-scheme: dark;
+}
+
+/* =========================================
+   TEMA TEAL
+   ========================================= */
+html.theme-teal.light {
+  --ink-lighter: #e5e5e5;
+  --ink-light: #a0a0a0;
+  --ink-middle: #5a5a5a;
+  --ink-dark: #333333;
+  --primary-secondary: #08705d;
+  --primary-primary: #009688;
+  --primary-tertiary: #4db6ac;
+  --bg-secondary: #f6fbfa;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --error: #d50000;
+  color-scheme: light;
+}
+
+html.theme-teal.dark {
+  --ink-lighter: #333333;
+  --ink-light: #5a5a5a;
+  --ink-middle: #a0a0a0;
+  --ink-dark: #f5f5f5;
+  --primary-secondary: #009688;
+  --primary-primary: #08705d;
+  --primary-tertiary: #4db6ac;
+  --bg-secondary: #0a1211;
+  --bg-base: #121c1b;
+  --bg-surface: #1a2c2a;
+  --error: #ff5252;
+  color-scheme: dark;
+}
+
+/* =========================================
+   TEMA GREEN
+   ========================================= */
+html.theme-green.light {
+  --ink-lighter: #e5e5e5;
+  --ink-light: #a0a0a0;
+  --ink-middle: #5a5a5a;
+  --ink-dark: #333333;
+  --primary-secondary: #347c2d;
+  --primary-primary: #43a047;
+  --primary-tertiary: #81c784;
+  --bg-secondary: #f7fbf6;
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+  --error: #d50000;
+  color-scheme: light;
+}
+
+html.theme-green.dark {
+  --ink-lighter: #333333;
+  --ink-light: #5a5a5a;
+  --ink-middle: #a0a0a0;
+  --ink-dark: #f5f5f5;
+  --primary-secondary: #43a047;
+  --primary-primary: #347c2d;
+  --primary-tertiary: #81c784;
+  --bg-secondary: #0e120e;
+  --bg-base: #161c16;
+  --bg-surface: #1e261e;
+  --error: #ff5252;
+  color-scheme: dark;
+}
+
+/* =========================================
+   TEMA ROSE / SUNSET
+   ========================================= */
+html.theme-rose.light {
+  --ink-lighter: #e5e5e5;
+  --ink-light: #a0a0a0;
+  --ink-middle: #5a5a5a;
+  --ink-dark: #333333;
+
+  --primary-secondary: #ad1457;
+  /* Tono más profundo para contrastes/hovers */
+  --primary-primary: #d81b60;
+  /* Rosa intenso característico */
+  --primary-tertiary: #f48fb1;
+  /* Rosa suave */
+
+  --bg-secondary: #fdf5f8;
+  /* Blanco con un levísimo tinte cálido/rosa */
+  --bg-base: #ffffff;
+  --bg-surface: #ffffff;
+
+  --error: #d50000;
+  color-scheme: light;
+}
+
+html.theme-rose.dark {
+  --ink-lighter: #333333;
+  --ink-light: #5a5a5a;
+  --ink-middle: #a0a0a0;
+  --ink-dark: #f5f5f5;
+
+  --primary-secondary: #d81b60;
+  --primary-primary: #ad1457;
+  --primary-tertiary: #f48fb1;
+
+  --bg-secondary: #1a0b12;
+  /* Gris muy oscuro con matiz rosa */
+  --bg-base: #12050b;
+  /* Casi negro con base cálida */
+  --bg-surface: #1e0e16;
+  /* Superficie sutilmente elevada */
+
+  --error: #ff5252;
+  color-scheme: dark;
+}
+
+/* Fuerza el fondo general y el color del texto base */
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-base);
+  color: var(--ink-dark);
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}

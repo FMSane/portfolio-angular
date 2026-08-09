@@ -1,0 +1,68 @@
+/* src/app/themes/themes.css */
+@import "./purpletheme.css";
+
+/* Activador Global del Esquema de Color (Clave para Material Inputs) */
+html.light {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+/* =========================================
+   TEMA TEAL (Reemplaza a tialtheme.css)
+   ========================================= */
+html.theme-teal.light {
+    --mat-sys-primary: #008080;
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-primary-container: #b2dfdb;
+    --mat-sys-on-primary-container: #003333;
+    --mat-sys-inverse-primary: #80cbc4;
+}
+
+html.theme-teal.dark {
+    --mat-sys-primary: #80cbc4;
+    --mat-sys-on-primary: #00332f;
+    --mat-sys-primary-container: #004d47;
+    --mat-sys-on-primary-container: #b2dfdb;
+    --mat-sys-inverse-primary: #008080;
+}
+
+/* =========================================
+   TEMA VERDE
+   ========================================= */
+html.theme-green.light {
+    --mat-sys-primary: #388e3c;
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-primary-container: #c8e6c9;
+    --mat-sys-on-primary-container: #1b5e20;
+    --mat-sys-inverse-primary: #a5d6a7;
+}
+
+html.theme-green.dark {
+    --mat-sys-primary: #81c784;
+    --mat-sys-on-primary: #1b5e20;
+    --mat-sys-primary-container: #2e7d32;
+    --mat-sys-on-primary-container: #c8e6c9;
+    --mat-sys-inverse-primary: #388e3c;
+}
+
+/* =========================================
+   TEMA ROSA / SUNSET
+   ========================================= */
+html.theme-rose.light {
+    --mat-sys-primary: #d81b60;
+    --mat-sys-on-primary: #ffffff;
+    --mat-sys-primary-container: #f8bbd0;
+    --mat-sys-on-primary-container: #880e4f;
+    --mat-sys-inverse-primary: #f48fb1;
+}
+
+html.theme-rose.dark {
+    --mat-sys-primary: #f48fb1;
+    --mat-sys-on-primary: #880e4f;
+    --mat-sys-primary-container: #ad1457;
+    --mat-sys-on-primary-container: #f8bbd0;
+    --mat-sys-inverse-primary: #d81b60;
+}
