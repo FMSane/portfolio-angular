@@ -343,6 +343,7 @@ export class HomeComponent {
   coreTechnologies = signal([
     { name: 'Go', icon: '/icons/go.svg' },
     { name: 'Java', icon: '/icons/java.svg' },
+    { name: 'Python', icon: '/icons/python.svg' },
     { name: 'PostgreSQL', icon: '/icons/postgresql.svg' },
     { name: 'MongoDB', icon: '/icons/mongodb.svg' },
     { name: 'RabbitMQ', icon: '/icons/rabbitmq.svg' },

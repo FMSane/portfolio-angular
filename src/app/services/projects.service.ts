@@ -11,6 +11,7 @@ export class ProjectsService {
     { id: 'aws', name: 'AWS', icon: '/icons/aws.svg' },
     { id: 'rabbitmq', name: 'RabbitMQ', icon: '/icons/rabbitmq.svg' },
     { id: 'postgresql', name: 'PostgreSQL', icon: '/icons/postgresql.svg' },
+    { id: 'python', name: 'Python', icon: '/icons/python.svg' },
     { id: 'docker', name: 'Docker', icon: '/icons/docker.svg' },
     { id: 'tailwind-css', name: 'Tailwind', icon: '/icons/tailwind-css.svg' },
     { id: 'java', name: 'Java', icon: '/icons/java.svg' },
@@ -24,67 +25,69 @@ export class ProjectsService {
       isPrivateRepo: true,
       year: '2026',
       role: {
-        es: 'Arquitectura Fullstack & Cloud',
-        en: 'Fullstack & Cloud Architecture',
+        es: 'Arquitectura Fullstack, Cloud & Fulfillment Digital',
+        en: 'Fullstack, Cloud & Digital Fulfillment Architecture',
       },
       title: {
-        es: 'ThinWhitePlanner — E-Commerce',
-        en: 'ThinWhitePlanner — E-Commerce',
+        es: 'ThinWhitePlanner — E-Commerce de Productos Digitales',
+        en: 'ThinWhitePlanner — Digital-First E-Commerce Platform',
       },
       shortDescription: {
-        es: 'Plataforma e-commerce en producción para productos físicos y digitales. Arquitectura distribuida con microservicios en Go, mensajería con RabbitMQ, pasarela Mercado Pago e infraestructura cloud en AWS.',
-        en: 'Production e-commerce platform for physical and digital planners. Built on distributed Go microservices, RabbitMQ event-driven messaging, Mercado Pago checkout, and AWS cloud infrastructure.',
+        es: 'Plataforma e-commerce en producción diseñada para productos digitales. Incorpora un motor asíncrono de fulfillment en Go y Python que genera, firma criptográficamente y entrega copias únicas trazables por cada orden.',
+        en: 'Production e-commerce platform engineered for digital products. Features an asynchronous Go and Python fulfillment engine that generates, cryptographically signs, and delivers uniquely traceable copies per order.',
       },
       fullDescription: {
-        es: 'ThinWhitePlanner es una plataforma de comercio electrónico diseñada y desplegada de extremo a extremo para la venta de agendas, planners académicos y productos digitales descargables.\n\nEl backend está estructurado sobre microservicios desacoplados desarrollados en Go que se comunican de forma asíncrona mediante RabbitMQ. Esta separación permite aislar el catálogo, la gestión de órdenes, el procesamiento de pagos y la generación de entregables digitales sin bloquear la experiencia de compra del usuario.\n\nPara los cobros se integró Mercado Pago junto con procesamiento asíncrono de webhooks e idempotencia, garantizando que cada notificación de pago sea validada y procesada una única vez ante reintentos o picos de tráfico. La infraestructura corre contenedorizada con Docker sobre AWS (EC2, RDS, S3 y Lambda), incorporando entrega segura y trazabilidad sobre los archivos digitales adquiridos.',
-        en: 'ThinWhitePlanner is an end-to-end e-commerce platform designed and deployed in production for selling physical planners, academic organizers, and downloadable digital stationery.\n\nThe backend is built on decoupled Go microservices communicating asynchronously through RabbitMQ. This event-driven design isolates catalog browsing, order management, payment processing, and digital asset fulfillment so high-latency tasks never block the storefront experience.\n\nCheckout integrates Mercado Pago with asynchronous, idempotent webhook processing, ensuring every payment event is verified and fulfilled exactly once even under network retries or traffic spikes. The platform runs containerized with Docker on AWS (EC2, RDS, S3, and Lambda), featuring secure delivery and traceability for purchased digital products.',
+        es: 'ThinWhitePlanner es una plataforma de comercio electrónico construida de extremo a extremo y orientada principalmente a la comercialización y entrega automatizada de planners, calendarios y plantillas digitales descargables (con soporte híbrido para productos físicos).\n\nSu principal diferencial técnico reside en el pipeline de fulfillment digital: en lugar de compartir enlaces estáticos a un archivo maestro, cada compra dispara un proceso en segundo plano que fabrica una copia individualizada para el comprador. Un worker híbrido (orquestado en Go junto con un motor de procesamiento en Python) toma la plantilla original desde almacenamiento privado, inyecta metadatos del pedido, marcas de agua visibles/invisibles y una firma criptográfica única por transacción, y deposita el documento resultante en un bucket aislado para su envío automatizado por correo.\n\nEl backend está estructurado sobre una arquitectura orientada a eventos en AWS (API Gateway, Lambdas en Go, SNS/SQS y EventBridge) con patrón Transactional Outbox sobre PostgreSQL y catálogo documental en MongoDB. La integración con Mercado Pago procesa webhooks de forma asíncrona e idempotente, garantizando que cada pago aprobado o descarga gratuita se liquide y entregue exactamente una vez sin bloquear la experiencia de compra.',
+        en: 'ThinWhitePlanner is an end-to-end e-commerce platform built primarily around the automated sale and delivery of downloadable digital planners, calendars, and templates (with hybrid support for physical items).\n\nIts core engineering differentiator lies in the digital fulfillment pipeline: rather than exposing static links to a master file, every purchase triggers a background workflow that manufactures an individualized copy for the buyer. A hybrid worker (orchestrated in Go alongside a Python document-processing engine) retrieves the master template from private object storage, embeds order-specific metadata, visible/invisible watermarks, and a unique per-transaction cryptographic signature, and stores the resulting artifact in an isolated bucket for automated email delivery.\n\nThe backend runs on an event-driven serverless architecture on AWS (API Gateway, Go Lambdas, SNS/SQS, and EventBridge) implementing the Transactional Outbox pattern on PostgreSQL alongside a MongoDB catalog store. Checkout integrates Mercado Pago with asynchronous, idempotent webhook handling, ensuring every approved payment or free digital order is fulfilled once without adding latency to the storefront.',
       },
       images: ['ThinWhitePlanner/1.png'],
-      techStack: ['angular', 'go', 'aws', 'rabbitmq', 'postgresql', 'docker', 'tailwind-css'],
+      // Opcional: agregá tu diagrama exportado en public/ThinWhitePlanner/architecture.webp
+      // architectureDiagram: 'ThinWhitePlanner/architecture.webp',
+      techStack: ['angular', 'go', 'python', 'aws', 'rabbitmq', 'postgresql', 'docker', 'tailwind-css'],
       liveUrl: 'https://thinwhiteplanner.com',
       highlights: [
         {
-          icon: 'hub',
+          icon: 'verified_user',
           title: {
-            es: 'Microservicios y Eventos con Go + RabbitMQ',
-            en: 'Event-Driven Microservices (Go + RabbitMQ)',
+            es: 'Copias Únicas con Firma Forense y Trazabilidad',
+            en: 'Unique Copies with Forensic Signing & Traceability',
           },
           description: {
-            es: 'Desacoplamiento entre la gestión de órdenes, el procesamiento de pagos y la entrega digital mediante colas de mensajes con reintentos controlados y tolerancia a fallos.',
-            en: 'Decoupled order management, payment confirmation, and digital fulfillment through message queues with controlled retries and fault tolerance.',
+            es: 'Cada compra genera un PDF individualizado con huella digital del comprador, identificador de orden y firma criptográfica (HMAC/metadatos), desincentivando la redistribución sin alterar la calidad visual.',
+            en: 'Every order produces an individualized PDF embedded with buyer fingerprinting, order ID, and a cryptographic signature (HMAC/metadata), deterring unauthorized sharing without degrading visual quality.',
+          },
+        },
+        {
+          icon: 'precision_manufacturing',
+          title: {
+            es: 'Motor de Fulfillment Híbrido (Go + Python en Docker)',
+            en: 'Hybrid Fulfillment Engine (Dockerized Go + Python)',
+          },
+          description: {
+            es: 'Worker serverless empaquetado en contenedor que combina la concurrencia de Go con librerías de manipulación y cifrado de PDFs en Python para procesar entregables aislados en almacenamiento temporal.',
+            en: 'Containerized serverless worker pairing Go concurrency with Python PDF manipulation and cryptography libraries to process deliverables inside isolated storage.',
+          },
+        },
+        {
+          icon: 'hub',
+          title: {
+            es: 'Arquitectura Event-Driven y Patrón Outbox',
+            en: 'Event-Driven Architecture & Outbox Pattern',
+          },
+          description: {
+            es: 'Desacoplamiento entre el checkout y la generación de archivos mediante eventos persistidos en Outbox y distribuidos por SNS/SQS, asegurando tolerancia a fallos y reintentos controlados.',
+            en: 'Checkout and file generation are decoupled via Outbox-persisted events routed through SNS/SQS, providing fault tolerance and controlled retries.',
           },
         },
         {
           icon: 'payments',
           title: {
-            es: 'Checkout y Webhooks Idempotentes',
-            en: 'Checkout & Idempotent Webhooks',
+            es: 'Checkout Idempotente y Entrega Automatizada',
+            en: 'Idempotent Checkout & Automated Delivery',
           },
           description: {
-            es: 'Integración con Mercado Pago verificando firmas y estados de transacción de forma asíncrona para evitar duplicación de órdenes o cobros inconsistentes.',
-            en: 'Mercado Pago integration verifying signatures and payment states asynchronously to prevent duplicate orders or inconsistent billing states.',
-          },
-        },
-        {
-          icon: 'verified_user',
-          title: {
-            es: 'Protección y Entrega de Activos Digitales',
-            en: 'Digital Asset Protection & Delivery',
-          },
-          description: {
-            es: 'Procesamiento dinámico en segundo plano para personalizar y resguardar los archivos PDF descargables antes de habilitar el acceso temporal desde almacenamiento seguro.',
-            en: 'Background processing pipeline to personalize and protect downloadable PDF files before granting time-limited access from secure object storage.',
-          },
-        },
-        {
-          icon: 'cloud_done',
-          title: {
-            es: 'Infraestructura Cloud Resiliente en AWS',
-            en: 'Resilient Cloud Infrastructure on AWS',
-          },
-          description: {
-            es: 'Despliegue contenedorizado sobre EC2, persistencia relacional en RDS, almacenamiento de activos en S3 y ejecución serverless con Lambda para tareas asíncronas.',
-            en: 'Containerized deployment on EC2, relational persistence on RDS, asset storage in S3, and serverless execution with Lambda for background tasks.',
+            es: 'Procesamiento asíncrono de webhooks de Mercado Pago y aprobación instantánea de productos digitales gratuitos, encadenando el firmado del archivo con la notificación transaccional.',
+            en: 'Asynchronous Mercado Pago webhook verification and instant fulfillment for free digital items, chaining document signing directly with transactional email dispatch.',
           },
         },
       ],
