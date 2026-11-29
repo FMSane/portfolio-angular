@@ -40,8 +40,6 @@ export class ProjectsService {
         en: 'ThinWhitePlanner is an end-to-end e-commerce platform designed and deployed in production for selling physical planners, academic organizers, and downloadable digital stationery.\n\nThe backend is built on decoupled Go microservices communicating asynchronously through RabbitMQ. This event-driven design isolates catalog browsing, order management, payment processing, and digital asset fulfillment so high-latency tasks never block the storefront experience.\n\nCheckout integrates Mercado Pago with asynchronous, idempotent webhook processing, ensuring every payment event is verified and fulfilled exactly once even under network retries or traffic spikes. The platform runs containerized with Docker on AWS (EC2, RDS, S3, and Lambda), featuring secure delivery and traceability for purchased digital products.',
       },
       images: ['ThinWhitePlanner/1.png'],
-      // Cuando exportes el diagrama de arquitectura, guardalo en public/ThinWhitePlanner/ y descomentá esta línea:
-      // architectureDiagram: 'ThinWhitePlanner/architecture.svg',
       techStack: ['angular', 'go', 'aws', 'rabbitmq', 'postgresql', 'docker', 'tailwind-css'],
       liveUrl: 'https://thinwhiteplanner.com',
       highlights: [
@@ -111,9 +109,9 @@ export class ProjectsService {
         es: 'Sistema cliente-servidor basado en el desafío de ingeniería para la detección de ADN mutante. El núcleo del proyecto reside en una API REST desarrollada en Java 17 y Spring Boot —empaquetada con Gradle y Docker, y desplegada en Render— que recibe matrices cuadradas (NxN) de bases nitrogenadas (A, C, G, T) y determina si existen más de una secuencia de cuatro caracteres iguales consecutivos en dirección horizontal, vertical u oblicua.\n\nCada secuencia verificada se persiste en base de datos evitando duplicados, lo que permite consultar métricas consolidadas a través del endpoint /stats y calcular dinámicamente el ratio entre muestras mutantes y humanas. La arquitectura está preparada para escalar lecturas recurrentes mediante caché en memoria (Redis).\n\nComo interfaz de prueba y demostración, incorpora un cliente web en Angular 19 con Server-Side Rendering (SSR) que ofrece un editor visual celda por celda, sincronización bidireccional con JSON y texto plano, modo de simulación local y detección automática del idioma del navegador.',
         en: 'Client-server system based on the mutant DNA detection engineering challenge. The core of the project is a REST API built with Java 17 and Spring Boot—packaged with Gradle and Docker, and deployed on Render—that inspects square (NxN) matrices of nitrogenous bases (A, C, G, T) to determine whether more than one sequence of four consecutive identical characters appears horizontally, vertically, or diagonally.\n\nEach verified sequence is persisted in the database without duplicates, enabling aggregated metrics queries through the /stats endpoint to dynamically compute the mutant-to-human ratio. The architecture is designed to scale frequent reads using an in-memory cache layer (Redis).\n\nFor interactive testing and demonstration, it pairs the API with an Angular 19 Server-Side Rendering (SSR) web client featuring a cell-by-cell visual grid painter, bidirectional JSON/plain-text synchronization, a client-side simulation mode, and automatic browser language detection.',
       },
-      images: ['mutantes.png'], // Si la guardaste dentro de una subcarpeta (ej. public/Mutantes/), cambiá a 'Mutantes/mutantes.png'
+      images: ['mutantes.png'],
       techStack: ['java', 'angular', 'docker', 'tailwind-css'],
-      liveUrl: 'https://mutantes-front.vercel.app', // Verificar que coincida con la URL asignada por Vercel
+      liveUrl: 'https://mutantes-front.vercel.app',
       repoUrl: 'https://github.com/FMSane/Parcial-BackEnd-API-Mutantes---Fernanda-Mu-oz---3k9',
       highlights: [
         {
@@ -161,23 +159,6 @@ export class ProjectsService {
           },
         },
       ],
-    },
-    {
-      id: 'portfolio-v2',
-      title: { es: 'Portfolio Personal', en: 'Personal Portfolio' },
-      shortDescription: {
-        es: 'Mi portafolio personal hecho con Angular 19, SSR y soporte bilingüe.',
-        en: 'My personal portfolio built with Angular 19, SSR, and bilingual support.',
-      },
-      fullDescription: {
-        es: 'Aplicación web desarrollada con Angular 19, Server-Side Rendering (SSR), Signals y Tailwind CSS v4, con detección automática de idioma y tema del sistema operativo.',
-        en: 'Web application built with Angular 19, Server-Side Rendering (SSR), Signals, and Tailwind CSS v4, featuring automatic OS theme and language detection.',
-      },
-      images: ['82QD00DHUS-16gb-1.webp'],
-      techStack: ['angular', 'tailwind-css'],
-      liveUrl: 'https://tu-portfolio.com',
-      repoUrl: 'https://github.com/tu/repo',
-      status: 'completed',
     },
   ];
 
