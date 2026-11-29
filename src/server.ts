@@ -33,9 +33,11 @@ app.use(
  * Handle all other requests by rendering the Angular application.
  */
 app.use('/**', (req, res, next) => {
+  res.setHeader('Accept-CH', 'Sec-CH-Prefers-Color-Scheme');
+  res.setHeader('Vary', 'Sec-CH-Prefers-Color-Scheme');
+
   angularApp
     .handle(req, {
-      // AQUÍ ESTÁ LA CLAVE: Pasamos los proveedores extra para esta petición
       providers: [
         { provide: REQUEST, useValue: req }
       ]

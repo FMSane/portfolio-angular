@@ -1,6 +1,6 @@
 // src/app/components/header/header/header.component.ts
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ThemeService } from '../../../services/theme.service';
@@ -13,7 +13,11 @@ import { LanguageService } from '../../../services/language.service';
   standalone: true,
   imports: [CommonModule, RouterLink, MatIconModule, MatMenuModule, MatButtonModule],
   template: `
-    <header class="w-full bg-surface/80 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300 border-b border-ink-lighter">
+    <header
+      class="w-full bg-surface/80 backdrop-blur-md sticky top-0 z-50 transition-all duration-300 ease-in-out border-b border-ink-lighter"
+      [class.-translate-y-full]="!isHeaderVisible()"
+      [class.translate-y-0]="isHeaderVisible()"
+    >
       <div class="container mx-auto flex justify-between items-center py-4 px-6 md:px-12 max-w-7xl relative">
 
         <div class="flex items-center z-10">
@@ -36,20 +40,44 @@ import { LanguageService } from '../../../services/language.service';
         </nav>
 
         <div class="flex items-center gap-1 sm:gap-2 z-10">
-          <button mat-button [matMenuTriggerFor]="langMenu" class="!text-ink-middle !font-medium !min-w-0 px-2">
+          <button
+            mat-button
+            [matMenuTriggerFor]="langMenu"
+            (menuOpened)="onMenuOpened()"
+            (menuClosed)="onMenuClosed()"
+            class="!text-ink-middle !font-medium !min-w-0 px-2"
+          >
             {{ languageService.currentLang().toUpperCase() }}
           </button>
-          <button mat-icon-button (click)="themeService.toggleMode()" 
-            class="transition-transform active:scale-95 text-ink-middle hover:text-primary-secondary">
-             <mat-icon fontSet="material-symbols-outlined">
-               {{ themeService.mode() === 'dark' ? 'dark_mode' : 'light_mode' }}
-             </mat-icon>
+
+          <button
+            mat-icon-button
+            (click)="themeService.toggleMode()"
+            aria-label="Toggle color mode"
+            class="transition-transform active:scale-95 text-ink-middle hover:text-primary-secondary"
+          >
+            <mat-icon fontSet="material-symbols-outlined" class="icon-dark-mode">dark_mode</mat-icon>
+            <mat-icon fontSet="material-symbols-outlined" class="icon-light-mode">light_mode</mat-icon>
           </button>
-          <button mat-icon-button [matMenuTriggerFor]="themeMenu" class="text-ink-middle hover:text-primary-secondary">
+
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="themeMenu"
+            (menuOpened)="onMenuOpened()"
+            (menuClosed)="onMenuClosed()"
+            class="text-ink-middle hover:text-primary-secondary"
+          >
             <mat-icon fontSet="material-symbols-outlined">palette</mat-icon>
           </button>
-          <button mat-icon-button [matMenuTriggerFor]="mobileMenu" class="lg:!hidden text-ink-middle">
-             <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
+
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="mobileMenu"
+            (menuOpened)="onMenuOpened()"
+            (menuClosed)="onMenuClosed()"
+            class="lg:!hidden text-ink-middle"
+          >
+            <mat-icon fontSet="material-symbols-outlined">menu</mat-icon>
           </button>
         </div>
 
@@ -92,4 +120,40 @@ import { LanguageService } from '../../../services/language.service';
 export class HeaderComponent {
   themeService = inject(ThemeService);
   languageService = inject(LanguageService);
+  private platformId = inject(PLATFORM_ID);
+
+  isHeaderVisible = signal(true);
+  private openMenus = 0;
+  private lastScrollY = 0;
+  private readonly scrollThreshold = 8;
+
+  onMenuOpened(): void {
+    this.openMenus++;
+    this.isHeaderVisible.set(true);
+  }
+
+  onMenuClosed(): void {
+    this.openMenus = Math.max(0, this.openMenus - 1);
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+
+    const currentScrollY = Math.max(0, window.scrollY);
+
+    // En la parte superior o con algún menú desplegado, el header permanece visible
+    if (currentScrollY <= 80 || this.openMenus > 0) {
+      this.isHeaderVisible.set(true);
+      this.lastScrollY = currentScrollY;
+      return;
+    }
+
+    const diff = currentScrollY - this.lastScrollY;
+    if (Math.abs(diff) < this.scrollThreshold) return;
+
+    // diff < 0 significa scroll hacia arriba -> mostrar; diff > 0 -> ocultar
+    this.isHeaderVisible.set(diff < 0);
+    this.lastScrollY = currentScrollY;
+  }
 }

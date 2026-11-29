@@ -139,3 +139,9 @@ html.dark .group:hover .logo-adaptable {
   filter: invert(1) opacity(1);
   /* Blanco sólido */
 }
+
+/* Evita parpadeo del ícono de tema durante la hidratación SSR */
+html.light .icon-dark-mode,
+html.dark .icon-light-mode {
+  display: none !important;
+}

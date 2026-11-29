@@ -10,6 +10,12 @@ export interface LocalizedText {
   en: string;
 }
 
+export interface ProjectHighlight {
+  icon: string; // Material Symbol (ej: 'hub', 'payments', 'verified_user', 'cloud_done')
+  title: LocalizedText;
+  description: LocalizedText;
+}
+
 export interface Project {
   id: string;
   title: LocalizedText;
@@ -19,5 +25,11 @@ export interface Project {
   techStack: string[];
   liveUrl?: string;
   repoUrl?: string;
-  status?: 'development' | 'completed';
+  isPrivateRepo?: boolean;
+  featured?: boolean;
+  status?: 'development' | 'completed' | 'production';
+  role?: LocalizedText;
+  year?: string;
+  architectureDiagram?: string;
+  highlights?: ProjectHighlight[];
 }

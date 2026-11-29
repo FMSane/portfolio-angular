@@ -5,11 +5,35 @@
   <title>PortfolioFer</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    (function () {
+      try {
+        var modeMatch = document.cookie.match(/(?:^|;\s*)user-mode=(light|dark)(?:;|$)/);
+        var themeMatch = document.cookie.match(/(?:^|;\s*)user-theme=([a-z0-9-]+)(?:;|$)/i);
+
+        var mode = modeMatch
+          ? modeMatch[1]
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        var theme = themeMatch ? themeMatch[1] : 'purple';
+
+        var root = document.documentElement;
+        root.classList.remove('light', 'dark');
+        root.classList.add('theme-' + theme, mode);
+        root.style.colorScheme = mode;
+      } catch (e) { }
+    })();
+  </script>
+  <style>
+    html.light {background-color: var(--bg-base, #ffffff); color: var(--ink-dark, #333333); }
+    html.dark {background-color: var(--bg-base, #12121a); color: var(--ink-dark, #f5f5f5); }
+  </style>
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
+
 <body>
   <app-root></app-root>
 </body>
+
 </html>

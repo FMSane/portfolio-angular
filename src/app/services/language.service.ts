@@ -1,6 +1,14 @@
 // src/app/services/language.service.ts
-import { Injectable, signal, computed, inject, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import {
+  Injectable,
+  signal,
+  computed,
+  inject,
+  PLATFORM_ID,
+  TransferState,
+  makeStateKey,
+} from '@angular/core';
+import { isPlatformBrowser, isPlatformServer, DOCUMENT } from '@angular/common';
 import { USER_LANG } from '../tokens/app.tokens';
 
 export type Dictionary = {
@@ -26,7 +34,7 @@ export type Dictionary = {
     coreTechTitle: string;
     compTechTitle: string;
     softSkillsTitle: string;
-    softSkills: { icon: string, text: string }[];
+    softSkills: { icon: string; text: string }[];
     aboutMeTitle: string;
     tabEducation: string;
     tabExperience: string;
@@ -38,11 +46,20 @@ export type Dictionary = {
     title: string;
     filterBy: string;
     viewMore: string;
+    viewArchitecture: string;
     live: string;
     code: string;
+    privateCode: string;
+    privateCodeNote: string;
+    featuredBadge: string;
     statusInDev: string;
+    statusProd: string;
+    statusLabel: string;
+    roleLabel: string;
     backToHome: string;
     aboutProject: string;
+    highlightsTitle: string;
+    architectureTitle: string;
     technologies: string;
     notFound: string;
   };
@@ -107,8 +124,25 @@ const ES: Dictionary = {
     interestsDesc: 'Me apasiona el diseño de sistemas altamente escalables y la seguridad informática. Dedico tiempo a investigar sobre la protección de infraestructuras y la fortificación de endpoints contra vulnerabilidades. Paralelamente, me interesa mucho la optimización de rendimiento y la experiencia de usuario (UX/UI), buscando siempre el equilibrio perfecto entre un backend impenetrable y una interfaz ágil, estética y centrada en el cliente.',
   },
   projects: {
-    title: 'Mis Proyectos', filterBy: 'Filtrar por tecnología', viewMore: 'Ver detalle', live: 'Ver Online', code: 'Ver Código', statusInDev: 'En desarrollo',
-    backToHome: 'Volver al inicio', aboutProject: 'Sobre el proyecto', technologies: 'Tecnologías', notFound: 'Proyecto no encontrado'
+    title: 'Mis Proyectos',
+    filterBy: 'Filtrar por tecnología',
+    viewMore: 'Ver detalle',
+    viewArchitecture: 'Ver arquitectura',
+    live: 'Ver Online',
+    code: 'Ver Código',
+    privateCode: 'Código Privado',
+    privateCodeNote: 'Repositorio privado por tratarse de una plataforma comercial en producción. Los detalles de arquitectura y diseño del sistema están documentados en esta ficha.',
+    featuredBadge: 'Proyecto Principal',
+    statusInDev: 'En desarrollo',
+    statusProd: 'En producción',
+    statusLabel: 'Estado',
+    roleLabel: 'Rol',
+    backToHome: 'Volver al inicio',
+    aboutProject: 'Sobre el proyecto',
+    highlightsTitle: 'Arquitectura y Decisiones Técnicas',
+    architectureTitle: 'Diagrama de Arquitectura',
+    technologies: 'Stack Tecnológico',
+    notFound: 'Proyecto no encontrado',
   },
   contact: {
     title: 'Contáctame',
@@ -127,7 +161,7 @@ const ES: Dictionary = {
     successMsg: '¡Mensaje enviado con éxito!',
     errorMsg: 'Error al enviar el mensaje. Intenta más tarde.',
     closeMsg: 'Cerrar',
-  }
+  },
 };
 
 const EN: Dictionary = {
@@ -171,8 +205,25 @@ const EN: Dictionary = {
     interestsDesc: 'I am passionate about designing highly scalable systems and cybersecurity. I dedicate time to researching infrastructure protection and fortifying endpoints against vulnerabilities. At the same time, I am deeply interested in performance optimization and user experience (UX/UI), always striving for the perfect balance between an impenetrable backend and an agile, aesthetically pleasing, and customer-centric interface.',
   },
   projects: {
-    title: 'My Projects', filterBy: 'Filter by tech', viewMore: 'View details', live: 'Live Demo', code: 'View Code', statusInDev: 'In development',
-    backToHome: 'Back to home', aboutProject: 'About the project', technologies: 'Technologies', notFound: 'Project not found'
+    title: 'My Projects',
+    filterBy: 'Filter by tech',
+    viewMore: 'View details',
+    viewArchitecture: 'View architecture',
+    live: 'Live Demo',
+    code: 'View Code',
+    privateCode: 'Private Source',
+    privateCodeNote: 'Private repository as this is a commercial platform in production. System architecture and design decisions are documented below.',
+    featuredBadge: 'Featured Project',
+    statusInDev: 'In development',
+    statusProd: 'In production',
+    statusLabel: 'Status',
+    roleLabel: 'Role',
+    backToHome: 'Back to home',
+    aboutProject: 'About the project',
+    highlightsTitle: 'Architecture & Technical Decisions',
+    architectureTitle: 'System Architecture',
+    technologies: 'Tech Stack',
+    notFound: 'Project not found',
   },
   contact: {
     title: 'Contact Me',
@@ -191,22 +242,44 @@ const EN: Dictionary = {
     successMsg: 'Message sent successfully!',
     errorMsg: 'Error sending message. Try again later.',
     closeMsg: 'Close',
-  }
+  },
 };
+
+const LANG_STATE_KEY = makeStateKey<'es' | 'en'>('USER_LANG_STATE');
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private platformId = inject(PLATFORM_ID);
+  private document = inject(DOCUMENT);
+  private transferState = inject(TransferState);
   private initialLang = inject(USER_LANG);
 
-  currentLang = signal<'es' | 'en'>(this.initialLang);
+  currentLang = signal<'es' | 'en'>(this.resolveInitialLang());
 
   dict = computed(() => (this.currentLang() === 'es' ? ES : EN));
 
+  constructor() {
+    this.document.documentElement.lang = this.currentLang();
+  }
+
   toggleLang(lang: 'es' | 'en') {
     this.currentLang.set(lang);
+    this.document.documentElement.lang = lang;
     if (isPlatformBrowser(this.platformId)) {
       document.cookie = `user-lang=${lang}; path=/; max-age=31536000; SameSite=Lax`;
     }
+  }
+
+  private resolveInitialLang(): 'es' | 'en' {
+    if (isPlatformServer(this.platformId)) {
+      this.transferState.set(LANG_STATE_KEY, this.initialLang);
+      return this.initialLang;
+    }
+
+    if (this.transferState.hasKey(LANG_STATE_KEY)) {
+      return this.transferState.get(LANG_STATE_KEY, this.initialLang);
+    }
+
+    return this.initialLang;
   }
 }

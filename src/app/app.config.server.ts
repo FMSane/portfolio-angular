@@ -1,63 +1,57 @@
-// src/app/app.config.server.ts
-import { mergeApplicationConfig, ApplicationConfig, inject } from '@angular/core';
+import { mergeApplicationConfig, ApplicationConfig, inject, REQUEST } from '@angular/core';
 import { provideServerRendering } from '@angular/platform-server';
+import { provideServerRoutesConfig } from '@angular/ssr';
 import { appConfig } from './app.config';
+import { serverRoutes } from './app.routes.server';
 import { USER_LANG, USER_THEME, USER_MODE } from './tokens/app.tokens';
-import { REQUEST } from './tokens/express.tokens';
+
+function getCookieFromRequest(req: Request | null, name: string): string | null {
+  const cookieHeader = req?.headers.get('cookie');
+  if (!cookieHeader) return null;
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  return match ? match[1] : null;
+}
 
 const serverConfig: ApplicationConfig = {
   providers: [
     provideServerRendering(),
-    // 1. DETECCIÓN DE IDIOMA (Server-Side)
+    provideServerRoutesConfig(serverRoutes),
     {
       provide: USER_LANG,
       useFactory: () => {
         const req = inject(REQUEST, { optional: true });
 
-        // A) Si el usuario ya eligió un idioma antes, leemos la cookie
-        if (req?.headers?.cookie) {
-          const match = req.headers.cookie.match(/(?:^| )user-lang=([^;]+)/);
-          if (match && (match[1] === 'es' || match[1] === 'en')) {
-            return match[1];
-          }
-        }
+        const cookieLang = getCookieFromRequest(req, 'user-lang');
+        if (cookieLang === 'es' || cookieLang === 'en') return cookieLang;
 
-        // B) Si es su primera vez, detectamos el país/idioma de su navegador
-        if (req?.headers?.['accept-language']) {
-          const acceptLang = req.headers['accept-language'].toLowerCase();
-          // Si su idioma principal es español (es, es-AR, es-ES, etc)
-          if (acceptLang.startsWith('es')) return 'es';
-        }
+        const acceptLang = req?.headers.get('accept-language')?.toLowerCase();
+        if (acceptLang?.startsWith('es')) return 'es';
 
-        // C) Por defecto para el resto del mundo
         return 'en';
       },
     },
-    // 2. TEMA (Color)
     {
       provide: USER_THEME,
       useFactory: () => {
         const req = inject(REQUEST, { optional: true });
-        if (req?.headers?.cookie) {
-          const match = req.headers.cookie.match(/(?:^| )user-theme=([^;]+)/);
-          if (match) return match[1];
-        }
-        return 'purple';
+        return getCookieFromRequest(req, 'user-theme') || 'purple';
       },
     },
-    // 3. MODO (Light/Dark)
     {
       provide: USER_MODE,
       useFactory: () => {
         const req = inject(REQUEST, { optional: true });
-        if (req?.headers?.cookie) {
-          const match = req.headers.cookie.match(/(?:^| )user-mode=([^;]+)/);
-          if (match) return match[1];
-        }
+
+        const cookieMode = getCookieFromRequest(req, 'user-mode');
+        if (cookieMode === 'light' || cookieMode === 'dark') return cookieMode;
+
+        const chMode = req?.headers.get('sec-ch-prefers-color-scheme');
+        if (chMode === 'dark' || chMode === 'light') return chMode;
+
         return 'light';
       },
-    }
-  ]
+    },
+  ],
 };
 
 export const config = mergeApplicationConfig(appConfig, serverConfig);

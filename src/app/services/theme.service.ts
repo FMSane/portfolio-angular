@@ -16,11 +16,8 @@ export class ThemeService {
   private platformId = inject(PLATFORM_ID);
   private document = inject(DOCUMENT);
 
-  // --- CAMBIO DE SEGURIDAD ---
-  // Usamos { optional: true } para que NO explote si el provider falla.
-  // Usamos || 'valor' para tener un respaldo (fallback).
-  private initialTheme = inject(USER_THEME, { optional: true }) || 'purple';
-  private initialMode = inject(USER_MODE, { optional: true }) as ThemeMode || 'light';
+  private serverTheme = inject(USER_THEME, { optional: true });
+  private serverMode = inject(USER_MODE, { optional: true });
 
   themes: Theme[] = [
     { id: 'purple', displayName: 'Purple', primary: '#634cb7' },
@@ -29,47 +26,99 @@ export class ThemeService {
     { id: 'rose', displayName: 'Rose/Sunset', primary: '#d81b60' },
   ];
 
-  private currentTheme = signal<string>(this.initialTheme);
-  private currentMode = signal<ThemeMode>(this.initialMode);
+  private currentTheme = signal<string>(this.resolveInitialTheme());
+  private currentMode = signal<ThemeMode>(this.resolveInitialMode());
 
   get theme() { return this.currentTheme.asReadonly(); }
   get mode() { return this.currentMode.asReadonly(); }
 
   constructor() {
     this.updateClasses(this.currentTheme(), this.currentMode());
+
+    if (isPlatformBrowser(this.platformId)) {
+      this.listenToSystemChanges();
+    }
   }
 
   setTheme(themeId: string) {
     this.currentTheme.set(themeId);
-    this.update();
+    this.updateClasses(themeId, this.currentMode());
+    this.saveCookie('user-theme', themeId);
   }
 
   toggleMode() {
-    this.currentMode.update(m => m === 'light' ? 'dark' : 'light');
-    this.update();
+    const nextMode: ThemeMode = this.currentMode() === 'light' ? 'dark' : 'light';
+    this.currentMode.set(nextMode);
+    this.updateClasses(this.currentTheme(), nextMode);
+    this.saveCookie('user-mode', nextMode);
   }
 
-  private update() {
-    const theme = this.currentTheme();
-    const mode = this.currentMode();
-    this.updateClasses(theme, mode);
-    this.saveToCookie(theme, mode);
+  // Opcional: si alguna vez querés un botón "Usar tema del sistema"
+  resetModeToSystem() {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.document.cookie = 'user-mode=; path=/; max-age=0; SameSite=Lax';
+    const systemMode = this.getSystemMode();
+    this.currentMode.set(systemMode);
+    this.updateClasses(this.currentTheme(), systemMode);
   }
 
-  private updateClasses(theme: string, mode: string) {
+  private resolveInitialTheme(): string {
+    if (isPlatformBrowser(this.platformId)) {
+      return this.getCookie('user-theme') || this.serverTheme || 'purple';
+    }
+    return this.serverTheme || 'purple';
+  }
+
+  private resolveInitialMode(): ThemeMode {
+    if (isPlatformBrowser(this.platformId)) {
+      const cookieMode = this.getCookie('user-mode');
+      if (cookieMode === 'light' || cookieMode === 'dark') {
+        return cookieMode;
+      }
+      return this.getSystemMode();
+    }
+    return this.serverMode ?? 'light';
+  }
+
+  private getSystemMode(): ThemeMode {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  private listenToSystemChanges() {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    mediaQuery.addEventListener('change', (event) => {
+      // Solo sigue al SO si el usuario no eligió un modo manualmente
+      if (!this.getCookie('user-mode')) {
+        const nextMode: ThemeMode = event.matches ? 'dark' : 'light';
+        this.currentMode.set(nextMode);
+        this.updateClasses(this.currentTheme(), nextMode);
+      }
+    });
+  }
+
+  private updateClasses(theme: string, mode: ThemeMode) {
     const element = this.document.documentElement;
-    const classesToRemove = Array.from(element.classList).filter(c => 
+    const classesToRemove = Array.from(element.classList).filter(c =>
       c.startsWith('theme-') || c === 'light' || c === 'dark'
     );
     element.classList.remove(...classesToRemove);
     element.classList.add(`theme-${theme}`, mode);
+
+    if (isPlatformBrowser(this.platformId)) {
+      element.style.colorScheme = mode;
+    }
   }
 
-  private saveToCookie(theme: string, mode: string) {
+  private getCookie(name: string): string | null {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const match = this.document.cookie.match(new RegExp(`(?:^|;\\s*)${escaped}=([^;]+)`));
+    return match ? match[1] : null;
+  }
+
+  private saveCookie(name: string, value: string) {
     if (isPlatformBrowser(this.platformId)) {
       const year = 31536000;
-      document.cookie = `user-theme=${theme}; path=/; max-age=${year}; SameSite=Lax`;
-      document.cookie = `user-mode=${mode}; path=/; max-age=${year}; SameSite=Lax`;
+      this.document.cookie = `${name}=${value}; path=/; max-age=${year}; SameSite=Lax`;
     }
   }
 }
