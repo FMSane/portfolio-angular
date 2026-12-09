@@ -1,5 +1,5 @@
 // src/app/components/header/header/header.component.ts
-import { Component, HostListener, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, HostListener, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,7 +32,11 @@ import { LanguageService } from '../../../services/language.service';
             <li><a href="#projects" class="hover:text-primary-secondary transition-colors">{{ languageService.dict().nav.projects }}</a></li>
             <li><a href="#contact" class="hover:text-primary-secondary transition-colors">{{ languageService.dict().nav.contact }}</a></li>
             <li>
-              <a href="/assets/cv.pdf" target="_blank" class="py-2.5 px-6 rounded-full bg-primary-primary text-white hover:bg-primary-secondary transition-all shadow-md hover:shadow-lg">
+              <a
+                [href]="cvUrl()"
+                [attr.download]="cvFileName()"
+                class="py-2.5 px-6 rounded-full bg-primary-primary text-white hover:bg-primary-secondary transition-all shadow-md hover:shadow-lg"
+              >
                 {{ languageService.dict().nav.cv }}
               </a>
             </li>
@@ -81,7 +85,6 @@ import { LanguageService } from '../../../services/language.service';
           </button>
         </div>
 
-        <!-- Menús limpios, Material y styles.scss se encargarán del color -->
         <mat-menu #langMenu="matMenu">
           <button mat-menu-item (click)="languageService.toggleLang('es')">ES - Español</button>
           <button mat-menu-item (click)="languageService.toggleLang('en')">EN - English</button>
@@ -111,6 +114,10 @@ import { LanguageService } from '../../../services/language.service';
             <mat-icon fontSet="material-symbols-outlined">mail</mat-icon>
             <span>{{ languageService.dict().nav.contact }}</span>
           </a>
+          <a mat-menu-item [href]="cvUrl()" [attr.download]="cvFileName()">
+            <mat-icon fontSet="material-symbols-outlined">download</mat-icon>
+            <span>{{ languageService.dict().nav.cv }}</span>
+          </a>
         </mat-menu>
 
       </div>
@@ -121,6 +128,18 @@ export class HeaderComponent {
   themeService = inject(ThemeService);
   languageService = inject(LanguageService);
   private platformId = inject(PLATFORM_ID);
+
+  cvUrl = computed(() =>
+    this.languageService.currentLang() === 'es'
+      ? '/cv/CV-Fernanda-Munoz-ES.pdf'
+      : '/cv/CV-Fernanda-Munoz-EN.pdf'
+  );
+
+  cvFileName = computed(() =>
+    this.languageService.currentLang() === 'es'
+      ? 'CV-Fernanda-Munoz-ES.pdf'
+      : 'CV-Fernanda-Munoz-EN.pdf'
+  );
 
   isHeaderVisible = signal(true);
   private openMenus = 0;
@@ -142,7 +161,6 @@ export class HeaderComponent {
 
     const currentScrollY = Math.max(0, window.scrollY);
 
-    // En la parte superior o con algún menú desplegado, el header permanece visible
     if (currentScrollY <= 80 || this.openMenus > 0) {
       this.isHeaderVisible.set(true);
       this.lastScrollY = currentScrollY;
@@ -152,7 +170,6 @@ export class HeaderComponent {
     const diff = currentScrollY - this.lastScrollY;
     if (Math.abs(diff) < this.scrollThreshold) return;
 
-    // diff < 0 significa scroll hacia arriba -> mostrar; diff > 0 -> ocultar
     this.isHeaderVisible.set(diff < 0);
     this.lastScrollY = currentScrollY;
   }

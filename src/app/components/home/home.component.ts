@@ -1,5 +1,5 @@
 // src/app/pages/home/home.component.ts
-import { Component, inject, signal, ViewChild } from '@angular/core';
+import { Component, computed, inject, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup, FormGroupDirective } from '@angular/forms';
 import { BlobComponent } from '../../components/blob/blob.component';
@@ -23,7 +23,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
     MatProgressSpinnerModule, MatSnackBarModule
   ],
   template: `
-    <section class="w-full max-w-6xl mx-auto px-6 md:px-12 relative overflow-hidden pt-12 md:pt-32 pb-24 bg-background">
+    <section class="w-full max-w-6xl mx-auto px-6 md:px-12 relative overflow-x-clip pt-24 md:pt-32 pb-24 bg-background">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center w-full">
         <div class="flex flex-col justify-center text-left gap-5 order-2 md:order-1 z-10">
           <div>
@@ -41,18 +41,22 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
             <a href="#contact" class="inline-block px-8 py-3 bg-primary-primary text-white font-medium rounded-full hover:bg-primary-secondary transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
               {{ lang.dict().home.contactBtn }}
             </a>
-            <a href="/assets/cv.pdf" target="_blank" class="md:hidden inline-block px-8 py-3 border-2 border-primary-primary text-primary-primary font-medium rounded-full hover:bg-primary-primary/10 transition-all">
+            <a
+              [href]="cvUrl()"
+              [attr.download]="cvFileName()"
+              class="md:hidden inline-block px-8 py-3 border-2 border-primary-primary text-primary-primary font-medium rounded-full hover:bg-primary-primary/10 transition-all"
+            >
               {{ lang.dict().nav.cv }}
             </a>
           </div>
         </div>
         <div class="flex items-center justify-end order-1 md:order-2">
           <div class="hidden md:block hover:scale-105 transition-transform duration-500">
-             <app-blob size="300" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.png"></app-blob>
+             <app-blob size="300" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.webp"></app-blob>
           </div>
 
           <div class="block md:hidden mx-auto">
-             <app-blob size="280" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.png"></app-blob>
+             <app-blob size="280" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.webp"></app-blob>
           </div>
         </div>
       </div>
@@ -123,7 +127,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
             <div class="lg:col-span-8 bg-surface rounded-3xl p-8 shadow-sm border border-transparent">
 
-              <div class="flex gap-8 border-b border-ink-lighter mb-8 overflow-x-auto no-scrollbar">
+              <div class="flex gap-6 sm:gap-8 border-b border-ink-lighter mb-8 overflow-x-auto no-scrollbar">
                 <button (click)="activeAboutTab.set('education')"
                         class="pb-4 text-sm uppercase tracking-widest font-bold transition-colors whitespace-nowrap border-b-2"
                         [ngClass]="activeAboutTab() === 'education' ? 'text-primary-primary border-primary-primary' : 'text-ink-light border-transparent hover:text-ink-middle'">
@@ -133,6 +137,11 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
                         class="pb-4 text-sm uppercase tracking-widest font-bold transition-colors whitespace-nowrap border-b-2"
                         [ngClass]="activeAboutTab() === 'experience' ? 'text-primary-primary border-primary-primary' : 'text-ink-light border-transparent hover:text-ink-middle'">
                   {{ lang.dict().home.tabExperience }}
+                </button>
+                <button (click)="activeAboutTab.set('security')"
+                        class="pb-4 text-sm uppercase tracking-widest font-bold transition-colors whitespace-nowrap border-b-2"
+                        [ngClass]="activeAboutTab() === 'security' ? 'text-primary-primary border-primary-primary' : 'text-ink-light border-transparent hover:text-ink-middle'">
+                  {{ lang.dict().home.tabSecurity }}
                 </button>
                 <button (click)="activeAboutTab.set('interests')"
                         class="pb-4 text-sm uppercase tracking-widest font-bold transition-colors whitespace-nowrap border-b-2"
@@ -148,6 +157,161 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
                   }
                   @case ('experience') {
                     <p>{{ lang.dict().home.experienceDesc }}</p>
+                  }
+                  @case ('security') {
+                    <div class="flex flex-col gap-6">
+                      <p>{{ lang.dict().home.securitySection.intro }}</p>
+
+                      <!-- Bloque 1: Monitoreo, Análisis de Logs & Operaciones SOC -->
+                      <div class="p-5 rounded-2xl bg-background-secondary border border-transparent hover:border-primary-tertiary transition-colors flex flex-col gap-4">
+                        <div class="flex items-start gap-3">
+                          <div class="p-2 rounded-xl bg-primary-primary/10 text-primary-primary mt-0.5">
+                            <mat-icon fontSet="material-symbols-outlined">troubleshoot</mat-icon>
+                          </div>
+                          <div>
+                            <h4 class="text-lg font-bold text-ink-dark leading-snug">
+                              {{ lang.dict().home.securitySection.soc.title }}
+                            </h4>
+                            <p class="text-xs font-medium text-primary-secondary">
+                              {{ lang.dict().home.securitySection.soc.subtitle }}
+                            </p>
+                          </div>
+                        </div>
+
+                        <p class="text-sm leading-relaxed">
+                          {{ lang.dict().home.securitySection.soc.description }}
+                        </p>
+
+                        <div>
+                          <span class="block text-[10px] font-bold text-ink-light uppercase tracking-wider mb-2">
+                            {{ lang.dict().home.securitySection.soc.capabilitiesLabel }}
+                          </span>
+                          <div class="flex flex-wrap gap-1.5">
+                            @for (item of lang.dict().home.securitySection.soc.capabilities; track item) {
+                              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-surface text-ink-middle border border-ink-lighter">
+                                {{ item }}
+                              </span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Bloque 2: Seguridad Ofensiva Avanzada + Descarga de Informe Técnico -->
+                      <div class="p-5 rounded-2xl bg-background-secondary border border-transparent hover:border-primary-tertiary transition-colors flex flex-col gap-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div class="flex items-start gap-3">
+                            <div class="p-2 rounded-xl bg-primary-primary/10 text-primary-primary mt-0.5">
+                              <mat-icon fontSet="material-symbols-outlined">security</mat-icon>
+                            </div>
+                            <div>
+                              <h4 class="text-lg font-bold text-ink-dark leading-snug">
+                                {{ lang.dict().home.securitySection.course.title }}
+                              </h4>
+                              <p class="text-xs font-medium text-ink-light">
+                                {{ lang.dict().home.securitySection.course.subtitle }}
+                              </p>
+                            </div>
+                          </div>
+                          <span class="text-[10px] font-bold px-2.5 py-1 bg-primary-primary/10 text-primary-primary rounded-md uppercase tracking-wider">
+                            {{ lang.dict().home.securitySection.course.period }}
+                          </span>
+                        </div>
+
+                        <p class="text-sm leading-relaxed">
+                          {{ lang.dict().home.securitySection.course.description }}
+                        </p>
+
+                        <!-- Informe Técnico CVE-2021-3156 -->
+                        <div class="p-4 rounded-xl bg-surface border-l-4 border-primary-primary flex flex-col gap-2.5">
+                          <div class="flex items-center gap-2 text-primary-primary font-bold text-xs uppercase tracking-wider">
+                            <mat-icon fontSet="material-symbols-outlined" class="scale-75">bug_report</mat-icon>
+                            <span>{{ lang.dict().home.securitySection.course.highlightTitle }}</span>
+                          </div>
+                          <p class="text-sm text-ink-middle leading-relaxed">
+                            {{ lang.dict().home.securitySection.course.highlightDesc }}
+                          </p>
+                          <div class="pt-1">
+                            <a
+                              href="/docs/Informe-Tecnico-CVE-2021-3156.pdf"
+                              download="Informe-Tecnico-CVE-2021-3156-Fernanda-Munoz.pdf"
+                              class="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-primary-primary/10 text-primary-primary hover:bg-primary-primary hover:text-white transition-colors"
+                            >
+                              <mat-icon fontSet="material-symbols-outlined" class="!w-4 !h-4 !text-[16px] leading-none">download</mat-icon>
+                              <span>{{ lang.dict().home.securitySection.course.downloadReportLabel }}</span>
+                            </a>
+                          </div>
+                        </div>
+
+                        <div>
+                          <span class="block text-[10px] font-bold text-ink-light uppercase tracking-wider mb-2">
+                            {{ lang.dict().home.securitySection.course.toolsLabel }}
+                          </span>
+                          <div class="flex flex-wrap gap-1.5">
+                            @for (tool of lang.dict().home.securitySection.course.tools; track tool) {
+                              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-surface text-ink-middle border border-ink-lighter">
+                                {{ tool }}
+                              </span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Bloque 3: Hacklab 2026 Internacional + Descarga de Certificado -->
+                      <div class="p-5 rounded-2xl bg-background-secondary border border-transparent hover:border-primary-tertiary transition-colors flex flex-col gap-4">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                          <div class="flex items-start gap-3">
+                            <div class="p-2 rounded-xl bg-primary-primary/10 text-primary-primary mt-0.5">
+                              <mat-icon fontSet="material-symbols-outlined">emoji_events</mat-icon>
+                            </div>
+                            <div>
+                              <h4 class="text-lg font-bold text-ink-dark leading-snug">
+                                {{ lang.dict().home.securitySection.ctf.title }}
+                              </h4>
+                              <p class="text-xs font-medium text-ink-light">
+                                {{ lang.dict().home.securitySection.ctf.subtitle }}
+                              </p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-bold px-2.5 py-1 bg-primary-primary/10 text-primary-primary rounded-md uppercase tracking-wider">
+                              {{ lang.dict().home.securitySection.ctf.period }}
+                            </span>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 bg-primary-primary text-white rounded-md uppercase tracking-wider">
+                              <mat-icon fontSet="material-symbols-outlined" class="!w-3.5 !h-3.5 !text-[14px] leading-none">verified</mat-icon>
+                              {{ lang.dict().home.securitySection.ctf.badge }}
+                            </span>
+                          </div>
+                        </div>
+
+                        <p class="text-sm leading-relaxed">
+                          {{ lang.dict().home.securitySection.ctf.description }}
+                        </p>
+
+                        <div>
+                          <a
+                            href="/docs/Certificado-Hacklab-2026.pdf"
+                            download="Certificado-Hacklab-2026-Fernanda-Munoz.pdf"
+                            class="inline-flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-xl bg-primary-primary/10 text-primary-primary hover:bg-primary-primary hover:text-white transition-colors"
+                          >
+                            <mat-icon fontSet="material-symbols-outlined" class="!w-4 !h-4 !text-[16px] leading-none">download</mat-icon>
+                            <span>{{ lang.dict().home.securitySection.ctf.downloadCertLabel }}</span>
+                          </a>
+                        </div>
+
+                        <div>
+                          <span class="block text-[10px] font-bold text-ink-light uppercase tracking-wider mb-2">
+                            {{ lang.dict().home.securitySection.ctf.topicsLabel }}
+                          </span>
+                          <div class="flex flex-wrap gap-1.5">
+                            @for (topic of lang.dict().home.securitySection.ctf.topics; track topic) {
+                              <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-surface text-ink-middle border border-ink-lighter">
+                                {{ topic }}
+                              </span>
+                            }
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   }
                   @case ('interests') {
                     <p>{{ lang.dict().home.interestsDesc }}</p>
@@ -328,10 +492,22 @@ export class HomeComponent {
 
   @ViewChild(FormGroupDirective) formDirective!: FormGroupDirective;
 
+  cvUrl = computed(() =>
+    this.lang.currentLang() === 'es'
+      ? '/cv/CV-Fernanda-Munoz-ES.pdf'
+      : '/cv/CV-Fernanda-Munoz-EN.pdf'
+  );
+
+  cvFileName = computed(() =>
+    this.lang.currentLang() === 'es'
+      ? 'CV-Fernanda-Munoz-ES.pdf'
+      : 'CV-Fernanda-Munoz-EN.pdf'
+  );
+
   isLoading = signal(false);
   statusMessage = signal<{ type: 'success' | 'error', text: string } | null>(null);
   failedImages = signal<Set<string>>(new Set());
-  activeAboutTab = signal<'education' | 'experience' | 'interests'>('education');
+  activeAboutTab = signal<'education' | 'experience' | 'security' | 'interests'>('education');
 
   contactForm: FormGroup = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],

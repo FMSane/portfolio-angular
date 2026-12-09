@@ -74,6 +74,7 @@ import { MatButtonModule } from '@angular/material/button';
           }
         </div>
 
+        <!-- Grilla principal: 2/3 contenido narrativo + 1/3 barra lateral -->
         <div class="grid md:grid-cols-3 gap-10 items-start">
           <div class="md:col-span-2 flex flex-col gap-10">
 
@@ -107,15 +108,36 @@ import { MatButtonModule } from '@angular/material/button';
               </section>
             }
 
-            @if (project.architectureDiagram) {
+            @if (project.businessFlows?.length) {
               <section>
-                <h2 class="text-2xl font-bold text-ink-dark mb-4">{{ lang.dict().projects.architectureTitle }}</h2>
-                <div class="p-4 bg-surface rounded-2xl border border-ink-lighter shadow-sm overflow-hidden">
-                  <img
-                    [attr.src]="project.architectureDiagram"
-                    [alt]="lang.dict().projects.architectureTitle"
-                    class="w-full h-auto rounded-xl"
-                  >
+                <h2 class="text-2xl font-bold text-ink-dark mb-5">
+                  {{ lang.currentLang() === 'es' ? 'Flujos Críticos de Negocio' : 'Critical Business Flows' }}
+                </h2>
+
+                <div class="flex flex-col gap-5">
+                  @for (flow of project.businessFlows; track flow.title.es) {
+                    <div class="p-6 rounded-2xl bg-surface border border-ink-lighter shadow-sm">
+                      <div class="flex items-start gap-3 mb-3">
+                        <div class="p-2 rounded-xl bg-primary-primary/10 text-primary-primary shrink-0">
+                          <mat-icon fontSet="material-symbols-outlined">{{ flow.icon }}</mat-icon>
+                        </div>
+                        <div>
+                          <h3 class="text-lg font-bold text-ink-dark">
+                            {{ flow.title[lang.currentLang()] }}
+                          </h3>
+                          <p class="text-sm text-ink-light mt-0.5">
+                            {{ flow.summary[lang.currentLang()] }}
+                          </p>
+                        </div>
+                      </div>
+
+                      <ol class="mt-4 space-y-2.5 pl-5 list-decimal text-sm text-ink-middle leading-relaxed">
+                        @for (step of flow.steps[lang.currentLang()]; track $index) {
+                          <li>{{ step }}</li>
+                        }
+                      </ol>
+                    </div>
+                  }
                 </div>
               </section>
             }
@@ -188,6 +210,73 @@ import { MatButtonModule } from '@angular/material/button';
 
           </aside>
         </div>
+
+        <!-- Secciones a ancho completo para máxima legibilidad -->
+        @if (project.architectureDiagram) {
+          <section class="mt-12">
+            <div class="flex items-center justify-between gap-4 mb-4">
+              <h2 class="text-2xl font-bold text-ink-dark">
+                {{ lang.dict().projects.architectureTitle }}
+              </h2>
+              <a
+                [attr.href]="project.architectureDiagram"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-primary-primary hover:underline shrink-0"
+              >
+                <mat-icon fontSet="material-symbols-outlined" class="!w-4 !h-4 !text-[16px] leading-none">open_in_new</mat-icon>
+                <span>{{ lang.currentLang() === 'es' ? 'Ver en pantalla completa' : 'View full size' }}</span>
+              </a>
+            </div>
+
+            <a
+              [attr.href]="project.architectureDiagram"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block p-3 sm:p-4 rounded-2xl overflow-hidden border border-ink-lighter bg-surface shadow-sm hover:shadow-lg transition-shadow cursor-zoom-in"
+            >
+              <img
+                [attr.src]="project.architectureDiagram"
+                [alt]="lang.dict().projects.architectureTitle"
+                class="w-full h-auto rounded-xl object-contain"
+                loading="lazy"
+              >
+            </a>
+          </section>
+        }
+
+        @if (project.tradeOffs?.length) {
+          <section class="mt-12">
+            <h2 class="text-2xl font-bold text-ink-dark mb-6">
+              {{ lang.currentLang() === 'es' ? 'Decisiones Técnicas y Trade-offs' : 'Technical Decisions & Trade-offs' }}
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              @for (item of project.tradeOffs; track item.decision.es) {
+                <div class="p-6 rounded-2xl bg-surface border border-ink-lighter shadow-sm flex flex-col justify-between gap-4">
+                  <div>
+                    <h3 class="text-base font-bold text-ink-dark mb-2">
+                      {{ item.decision[lang.currentLang()] }}
+                    </h3>
+                    <p class="text-sm text-ink-middle leading-relaxed">
+                      <strong class="text-primary-primary">
+                        {{ lang.currentLang() === 'es' ? 'Por qué: ' : 'Why: ' }}
+                      </strong>
+                      {{ item.rationale[lang.currentLang()] }}
+                    </p>
+                  </div>
+
+                  <div class="p-3.5 rounded-xl bg-background-secondary text-xs text-ink-middle leading-relaxed border-l-4 border-primary-primary">
+                    <strong class="block text-ink-dark uppercase tracking-wider text-[10px] mb-1">
+                      {{ lang.currentLang() === 'es' ? 'Trade-off aceptado' : 'Accepted Trade-off' }}
+                    </strong>
+                    {{ item.tradeOff[lang.currentLang()] }}
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
 
       </div>
     } @else {

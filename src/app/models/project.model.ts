@@ -5,6 +5,19 @@ export interface Tech {
   id: string;
 }
 
+export interface BusinessFlow {
+  icon: string;
+  title: { es: string; en: string };
+  summary: { es: string; en: string };
+  steps: { es: string[]; en: string[] };
+}
+
+export interface TechnicalTradeOff {
+  decision: { es: string; en: string };
+  rationale: { es: string; en: string };
+  tradeOff: { es: string; en: string };
+}
+
 export interface LocalizedText {
   es: string;
   en: string;
@@ -30,6 +43,8 @@ export interface Project {
   status?: 'development' | 'completed' | 'production';
   role?: LocalizedText;
   year?: string;
-  architectureDiagram?: string;
   highlights?: ProjectHighlight[];
+  architectureDiagram?: string;
+  businessFlows?: BusinessFlow[];
+  tradeOffs?: TechnicalTradeOff[];
 }
