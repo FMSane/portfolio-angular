@@ -48,11 +48,11 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
         </div>
         <div class="flex items-center justify-end order-1 md:order-2">
           <div class="hidden md:block hover:scale-105 transition-transform duration-500">
-             <app-blob size="300" colorClass="text-primary-primary" imageUrl=""></app-blob>
+             <app-blob size="300" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.png"></app-blob>
           </div>
 
           <div class="block md:hidden mx-auto">
-             <app-blob size="280" colorClass="text-primary-primary" imageUrl=""></app-blob>
+             <app-blob size="280" colorClass="text-primary-primary" imageUrl="/foto1portfolio3.png"></app-blob>
           </div>
         </div>
       </div>
